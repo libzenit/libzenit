@@ -183,16 +183,19 @@ jobs:
           if [ "${{ matrix.compiler }}" = "gcc" ]; then
             echo "CC=gcc" >> $GITHUB_ENV
             echo "CXX=g++" >> $GITHUB_ENV
+          elif [ "${{ matrix.sanitizer }}" = "cfi" ]; then
+            echo "CC=clang-18" >> $GITHUB_ENV
+            echo "CXX=clang++-18" >> $GITHUB_ENV
           else
             echo "CC=clang" >> $GITHUB_ENV
             echo "CXX=clang++" >> $GITHUB_ENV
           fi
 
-      - name: Install lld
+      - name: Install matching Clang and lld
         if: matrix.sanitizer == 'cfi'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq lld-18
+          sudo apt-get install -y -qq clang-18 lld-18
 
       - name: Configure
         run: >
