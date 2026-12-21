@@ -310,7 +310,9 @@ static int test_write_bad_path(void) {
      * they can succeed unexpectedly.  Use an OS-level invalid path. */
     zenit_result_t r = zenit_file_write("", "data", 4);
 #else
-    zenit_result_t r = zenit_file_write("/nonexistent_dir_libzenit_foo.tmp", "data", 4);
+    /* The filesystem root is a directory, so it cannot be opened as a file.
+     * This remains an invalid write target even when tests run as root. */
+    zenit_result_t r = zenit_file_write("/", "data", 4);
 #endif
     if (r.error != ZENIT_ERROR_NOT_FOUND) {
         FAIL("write to bad path should return ZENIT_ERROR_NOT_FOUND");
@@ -399,7 +401,9 @@ static int test_copy_bad_dst_dir(void) {
 #if defined(_WIN32)
     zenit_result_t r = zenit_file_copy(TMPFILE, "");
 #else
-    zenit_result_t r = zenit_file_copy(TMPFILE, "/nonexistent_dir_libzenit_copy.tmp");
+    /* Copying to the filesystem root must fail because it is a directory,
+     * regardless of the effective user or existing fixture paths. */
+    zenit_result_t r = zenit_file_copy(TMPFILE, "/");
 #endif
     if (r.error != ZENIT_ERROR_NOT_FOUND) {
         FAIL("copy to bad dst dir should return ZENIT_ERROR_NOT_FOUND");
